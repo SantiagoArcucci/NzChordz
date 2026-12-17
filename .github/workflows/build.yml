@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache JUCE
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: juce-${{ runner.os }}-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Configure (universal arm64 + x86_64 binary)
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          -DNZCHORDZ_COPY_AFTER_BUILD=OFF
+
+      - name: Build VST3 and tests
+        run: cmake --build build --target NzChordz_VST3 NzChordzTests --parallel 4
+
+      - name: Run engine tests
+        run: ./build/NzChordzTests_artefacts/Release/NzChordzTests
+
+      - name: Render the UI to a PNG
+        run: ./build/NzChordzTests_artefacts/Release/NzChordzTests --snapshot ui.png 2
+
+      - name: Upload the UI snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: NzChordz-UI-snapshot
+          path: ui.png
+
+      - name: Validate with pluginval
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          pluginval.app/Contents/MacOS/pluginval \
+            --strictness-level 5 \
+            --validate-in-process \
+            --skip-gui-tests \
+            --validate build/NzChordz_artefacts/Release/VST3/NzChordz.vst3
+
+      - name: Upload the VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: NzChordz-VST3-macOS
+          path: build/NzChordz_artefacts/Release/VST3/NzChordz.vst3
