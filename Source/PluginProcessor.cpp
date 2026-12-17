@@ -115,6 +115,7 @@ void NzChordzProcessor::releaseResources()
     // silences its instruments when it stops processing.
     midiHeld = {};
     playing = {};
+    waitForUiRelease = {};
     padNoteCount = {};
     noteRefCount = {};
     for (auto& s : padSounding)
@@ -164,11 +165,15 @@ void NzChordzProcessor::stopPad (int pad, int sampleOffset, juce::MidiBuffer& ou
     padSounding[(size_t) pad].store (false);
 }
 
-void NzChordzProcessor::stopAllPads (juce::MidiBuffer& out)
+void NzChordzProcessor::stopAllPads (int sampleOffset, juce::MidiBuffer& out)
 {
     for (int i = 0; i < numPads; ++i)
+    {
         if (playing[(size_t) i])
-            stopPad (i, 0, out);
+            stopPad (i, sampleOffset, out);
+        if (uiHeld[(size_t) i].load() != 0)
+            waitForUiRelease[(size_t) i] = true;
+    }
 }
 
 void NzChordzProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
@@ -188,9 +193,10 @@ void NzChordzProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
         if (juce::isPositiveAndBelow (pad, numPads))
         {
-            const bool wasHeld = midiHeld[(size_t) pad] || uiHeld[(size_t) pad].load() != 0;
+            const bool uiDown = uiHeld[(size_t) pad].load() != 0 && ! waitForUiRelease[(size_t) pad];
+            const bool wasHeld = midiHeld[(size_t) pad] || uiDown;
             midiHeld[(size_t) pad] = msg.isNoteOn();
-            const bool isHeld = midiHeld[(size_t) pad] || uiHeld[(size_t) pad].load() != 0;
+            const bool isHeld = midiHeld[(size_t) pad] || uiDown;
 
             if (msg.isNoteOn() && playing[(size_t) pad])
             {
@@ -206,7 +212,7 @@ void NzChordzProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         else if (msg.isAllNotesOff() || msg.isAllSoundOff())
         {
             midiHeld = {};
-            stopAllPads (out);
+            stopAllPads (meta.samplePosition, out);
             out.addEvent (msg, meta.samplePosition);
         }
         else
@@ -219,7 +225,11 @@ void NzChordzProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     // start of the block: the UI can't be more precise than that anyway.
     for (int i = 0; i < numPads; ++i)
     {
-        const bool held = midiHeld[(size_t) i] || uiHeld[(size_t) i].load() != 0;
+        const bool uiDown = uiHeld[(size_t) i].load() != 0;
+        if (! uiDown)
+            waitForUiRelease[(size_t) i] = false;
+
+        const bool held = midiHeld[(size_t) i] || (uiDown && ! waitForUiRelease[(size_t) i]);
 
         if (held && ! playing[(size_t) i])
             startPad (i, uiVelocity, 0, out);

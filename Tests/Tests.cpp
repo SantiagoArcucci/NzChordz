@@ -47,6 +47,22 @@ void testChords()
     CHECK_EQ ((Chord { 0, Q::Major, 1, 3 }.midiNotes()), (Notes { 64, 67, 72 }));
     CHECK_EQ ((Chord { 0, Q::Major, 2, 3 }.midiNotes()), (Notes { 67, 72, 76 }));
     CHECK_EQ ((Chord { 5, Q::Major7, 3, 3 }.midiNotes()), (Notes { 76, 77, 81, 84 })); // E F A C
+    // With the ninth in the bass, the root goes above it (G9/A: A B D F G).
+    CHECK_EQ ((Chord { 7, Q::Nine, 4, 2 }.midiNotes()), (Notes { 69, 71, 74, 77, 79 }));
+    CHECK_EQ ((Chord { 7, Q::Nine, 4, 2 }.name()), std::string ("G9/A"));
+    CHECK_EQ ((Chord { 0, Q::Add9, 3, 3 }.midiNotes()), (Notes { 74, 76, 79, 84 })); // Cadd9/D
+
+    // The name's bass is always the lowest note sent.
+    for (const auto& q : nz::allQualities())
+        for (int inv = 0; inv < (int) q.intervals.size(); ++inv)
+        {
+            const Chord c { 2, q.quality, inv, 3 };
+            const auto name = c.name();
+            const auto slash = name.find ('/');
+            const std::string bass = slash == std::string::npos ? nz::rootName (c.root) : name.substr (slash + 1);
+            CHECK_EQ (bass, std::string (nz::rootName (c.midiNotes().front() % 12)));
+        }
+
     // An inversion past the chord's size is clamped to the last one.
     CHECK_EQ ((Chord { 0, Q::Major, 5, 3 }.midiNotes()), (Chord { 0, Q::Major, 2, 3 }.midiNotes()));
 
@@ -204,6 +220,25 @@ void testUiTrigger()
     allOff.addEvent (juce::MidiMessage::allNotesOff (1), 0);
     ev = run (p, allOff);
     CHECK_EQ (notesOf (ev, false), p.getChord (0).midiNotes());
+
+    // All Notes Off while a key is held: notes stop at the message's
+    // position and the pad stays silent until the key is released.
+    p.setPadHeld (2, NzChordzProcessor::keyboard, true);
+    run (p, {});
+    juce::MidiBuffer lateOff;
+    lateOff.addEvent (juce::MidiMessage::allNotesOff (1), 300);
+    ev = run (p, lateOff);
+    CHECK_EQ (notesOf (ev, true), Notes {});
+    CHECK_EQ (notesOf (ev, false), p.getChord (2).midiNotes());
+    CHECK (! ev.empty() && ev[0].sample == 300);
+    CHECK (! p.isPadSounding (2));
+    CHECK (run (p, {}).empty());
+    p.setPadHeld (2, NzChordzProcessor::keyboard, false);
+    CHECK (run (p, {}).empty());
+    p.setPadHeld (2, NzChordzProcessor::keyboard, true);
+    CHECK_EQ (notesOf (run (p, {}), true), p.getChord (2).midiNotes());
+    p.setPadHeld (2, NzChordzProcessor::keyboard, false);
+    run (p, {});
 }
 
 void testKeyMapping()

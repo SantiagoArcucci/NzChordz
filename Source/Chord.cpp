@@ -76,11 +76,17 @@ std::vector<int> Chord::midiNotes() const
     const int base = midiNoteFor (root, octave);
     const int inv = std::clamp (inversion, 0, numNotes() - 1);
 
-    // An inversion moves the lowest notes up an octave, one per step:
-    // C E G -> (1st) E G C -> (2nd) G C E.
+    // An inversion puts another chord note in the bass: C E G -> (1st) E G C
+    // -> (2nd) G C E. Every note below the new bass goes up by octaves until
+    // it's above it. (With a ninth in the bass, the root has to go up twice.)
+    const int bass = intervals[(size_t) inv];
     std::vector<int> notes;
-    for (size_t i = 0; i < intervals.size(); ++i)
-        notes.push_back (base + intervals[i] + ((int) i < inv ? 12 : 0));
+    for (int interval : intervals)
+    {
+        while (interval < bass)
+            interval += 12;
+        notes.push_back (base + interval);
+    }
 
     std::sort (notes.begin(), notes.end());
 
