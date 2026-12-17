@@ -85,7 +85,7 @@ private:
 
     void startPad (int pad, int velocity, int sampleOffset, juce::MidiBuffer& out);
     void stopPad (int pad, int sampleOffset, juce::MidiBuffer& out);
-    void stopAllPads (juce::MidiBuffer& out);
+    void stopAllPads (int sampleOffset, juce::MidiBuffer& out);
 
     juce::AudioProcessorValueTreeState parameters;
     std::atomic<float>* velocityParam = nullptr;
@@ -101,6 +101,9 @@ private:
     // ---- audio thread only ----
     std::array<bool, numPads> midiHeld {};
     std::array<bool, numPads> playing {};
+    // After All Notes Off, a pad still held from the UI stays silent until
+    // it's released, instead of starting again right away.
+    std::array<bool, numPads> waitForUiRelease {};
     // The notes each pad actually started, so it stops exactly those even if
     // its chord was edited while it was held.
     std::array<std::array<int, 8>, numPads> padNotes {};
