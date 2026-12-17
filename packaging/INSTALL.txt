@@ -24,7 +24,7 @@ Requires macOS 11 or later, on Apple Silicon or Intel.
 
 To uninstall, delete ~/Library/Audio/Plug-Ins/VST3/NzChordz.vst3.
 
-Source code, help and bug reports: https://github.com/SantiagoArcucci/NzChords
+Source code, help and bug reports: https://github.com/SantiagoArcucci/NzChordz
 
 
 NzChordz - instalación (macOS)
@@ -53,4 +53,4 @@ Requiere macOS 11 o superior, en Apple Silicon o Intel.
 
 Para desinstalarlo, borrá ~/Library/Audio/Plug-Ins/VST3/NzChordz.vst3.
 
-Código fuente, ayuda y reportes de errores: https://github.com/SantiagoArcucci/NzChords
+Código fuente, ayuda y reportes de errores: https://github.com/SantiagoArcucci/NzChordz

@@ -42,7 +42,7 @@ Algunos hosts reciben la tecla aunque el plugin la use, y varias de estas letras
 
 ## Instalación
 
-Bajá el zip del [último release](https://github.com/SantiagoArcucci/NzChords/releases/latest) y seguí el `INSTALL.txt` que trae. En resumen:
+Bajá el zip del [último release](https://github.com/SantiagoArcucci/NzChordz/releases/latest) y seguí el `INSTALL.txt` que trae. En resumen:
 
 1. Copiá `NzChordz.vst3` a `~/Library/Audio/Plug-Ins/VST3`.
 2. El build no está firmado con un Developer ID de Apple, así que macOS lo bloquea. Sacale la marca de cuarentena en la Terminal:

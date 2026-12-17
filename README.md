@@ -42,7 +42,7 @@ Some hosts get the key even when the plugin uses it, and several of these letter
 
 ## Installing
 
-Download the zip from the [latest release](https://github.com/SantiagoArcucci/NzChords/releases/latest) and follow the `INSTALL.txt` inside it. In short:
+Download the zip from the [latest release](https://github.com/SantiagoArcucci/NzChordz/releases/latest) and follow the `INSTALL.txt` inside it. In short:
 
 1. Copy `NzChordz.vst3` to `~/Library/Audio/Plug-Ins/VST3`.
 2. The build isn't signed with an Apple Developer ID, so macOS blocks it. Remove the quarantine mark in Terminal:
