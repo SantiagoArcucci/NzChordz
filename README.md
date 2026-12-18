@@ -29,7 +29,7 @@ Studio Pro doesn't load third-party MIDI effects in its Note FX slot, so NzChord
 1. Drag **NzChordz** onto a new instrument track.
 2. Make (or pick) the track of the instrument you want to play, for example Mai Tai.
 3. In that track's **input** selector (in the track header or the Inspector), choose **NzChordz** instead of your keyboard.
-4. Turn on **monitoring** on that instrument track so you hear it.
+4. Turn on **monitoring** (the speaker button) on that instrument track so you hear it, and leave it on. With Studio Pro's "Instrument Input Follows Selection" option, selecting another track (the NzChordz one, for example) turns that track's monitoring off, so it goes quiet. Turn it on by hand, or switch the option off in Preferences > Advanced > Devices.
 5. Play the pads. To record, arm the **instrument** track and press record: the chord notes land on it, ready to edit in the piano roll.
 
 To play a different instrument, switch the input of the other track to NzChordz, or set several tracks to listen to it at once.
