@@ -239,6 +239,18 @@ void testUiTrigger()
     CHECK_EQ (notesOf (run (p, {}), true), p.getChord (2).midiNotes());
     p.setPadHeld (2, NzChordzProcessor::keyboard, false);
     run (p, {});
+
+    // Release and press again between two blocks after All Notes Off:
+    // the new press counts.
+    p.setPadHeld (3, NzChordzProcessor::mouse, true);
+    run (p, {});
+    ev = run (p, allOff);
+    CHECK_EQ (notesOf (ev, false), p.getChord (3).midiNotes());
+    p.setPadHeld (3, NzChordzProcessor::mouse, false);
+    p.setPadHeld (3, NzChordzProcessor::mouse, true);
+    CHECK_EQ (notesOf (run (p, {}), true), p.getChord (3).midiNotes());
+    p.setPadHeld (3, NzChordzProcessor::mouse, false);
+    run (p, {});
 }
 
 void testKeyMapping()

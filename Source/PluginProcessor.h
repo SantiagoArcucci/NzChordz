@@ -92,6 +92,10 @@ private:
 
     std::array<std::atomic<uint32_t>, numPads> chords {};
     std::array<std::atomic<uint8_t>, numPads> uiHeld {};
+    // Counts presses from the UI, so the audio thread can tell a new press
+    // from a pad that was held all along, even if the release and re-press
+    // both happened between two audio blocks.
+    std::array<std::atomic<uint32_t>, numPads> uiPresses {};
     std::array<std::atomic<bool>, numPads> padSounding {};
     std::atomic<int> chordsVersion { 0 };
 
@@ -104,6 +108,8 @@ private:
     // After All Notes Off, a pad still held from the UI stays silent until
     // it's released, instead of starting again right away.
     std::array<bool, numPads> waitForUiRelease {};
+    std::array<uint32_t, numPads> pressesAtSilence {};
+    bool isUiHolding (int pad); // UI holds the pad, and it isn't waiting for a release
     // The notes each pad actually started, so it stops exactly those even if
     // its chord was edited while it was held.
     std::array<std::array<int, 8>, numPads> padNotes {};

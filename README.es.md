@@ -29,7 +29,7 @@ Studio Pro no carga efectos MIDI de terceros en el slot de Note FX, así que NzC
 1. Arrastrá **NzChordz** a una pista de instrumento nueva.
 2. Creá (o elegí) la pista del instrumento que querés tocar, por ejemplo Mai Tai.
 3. En el selector de **entrada** de esa pista (en la cabecera o en el Inspector), elegí **NzChordz** en lugar de tu teclado.
-4. Activá el **monitoreo** en esa pista para escucharla.
+4. Activá el **monitoreo** (el botón del parlante) en esa pista para escucharla, y dejalo prendido. Con la opción "Instrument Input Follows Selection" de Studio Pro, al seleccionar otra pista (la de NzChordz, por ejemplo) se le apaga el monitoreo y deja de sonar. Prendelo a mano o desactivá la opción en Preferencias > Avanzado > Dispositivos.
 5. Tocá los pads. Para grabar, armá la pista del **instrumento** y grabá: las notas del acorde quedan ahí, editables en el piano roll.
 
 Para tocar otro instrumento, cambiá la entrada de la otra pista a NzChordz, o poné varias pistas escuchándolo a la vez.

@@ -93,7 +93,10 @@ void NzChordzProcessor::setPadHeld (int pad, HoldSource source, bool held)
         return;
 
     if (held)
-        uiHeld[(size_t) pad].fetch_or ((uint8_t) source);
+    {
+        if (uiHeld[(size_t) pad].fetch_or ((uint8_t) source) == 0)
+            ++uiPresses[(size_t) pad];
+    }
     else
         uiHeld[(size_t) pad].fetch_and ((uint8_t) ~source);
 }
@@ -172,8 +175,23 @@ void NzChordzProcessor::stopAllPads (int sampleOffset, juce::MidiBuffer& out)
         if (playing[(size_t) i])
             stopPad (i, sampleOffset, out);
         if (uiHeld[(size_t) i].load() != 0)
+        {
             waitForUiRelease[(size_t) i] = true;
+            pressesAtSilence[(size_t) i] = uiPresses[(size_t) i].load();
+        }
     }
+}
+
+bool NzChordzProcessor::isUiHolding (int pad)
+{
+    const bool down = uiHeld[(size_t) pad].load() != 0;
+
+    // After All Notes Off, a held pad waits until it's released or pressed again.
+    if (waitForUiRelease[(size_t) pad]
+        && (! down || uiPresses[(size_t) pad].load() != pressesAtSilence[(size_t) pad]))
+        waitForUiRelease[(size_t) pad] = false;
+
+    return down && ! waitForUiRelease[(size_t) pad];
 }
 
 void NzChordzProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
@@ -193,7 +211,7 @@ void NzChordzProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
         if (juce::isPositiveAndBelow (pad, numPads))
         {
-            const bool uiDown = uiHeld[(size_t) pad].load() != 0 && ! waitForUiRelease[(size_t) pad];
+            const bool uiDown = isUiHolding (pad);
             const bool wasHeld = midiHeld[(size_t) pad] || uiDown;
             midiHeld[(size_t) pad] = msg.isNoteOn();
             const bool isHeld = midiHeld[(size_t) pad] || uiDown;
@@ -225,11 +243,7 @@ void NzChordzProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     // start of the block: the UI can't be more precise than that anyway.
     for (int i = 0; i < numPads; ++i)
     {
-        const bool uiDown = uiHeld[(size_t) i].load() != 0;
-        if (! uiDown)
-            waitForUiRelease[(size_t) i] = false;
-
-        const bool held = midiHeld[(size_t) i] || (uiDown && ! waitForUiRelease[(size_t) i]);
+        const bool held = midiHeld[(size_t) i] || isUiHolding (i);
 
         if (held && ! playing[(size_t) i])
             startPad (i, uiVelocity, 0, out);
